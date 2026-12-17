@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="round" data-buttons="arrow" data-motion data-ground="sage" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveWallspace — a free live wallpaper app for Mac</title>
+<meta name="description" content="LiveWallspace puts 10,000+ live wallpapers on your Mac. Free, on every display, out of the way when you work.">
+<meta property="og:title" content="LiveWallspace — a free live wallpaper app for Mac">
+<meta property="og:description" content="Ten thousand live wallpapers — anime, landscapes, games and more — free, on every display, out of the way when you work.">
+<meta property="og:image" content="assets/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LiveWallspace — a free live wallpaper app for Mac">
+<meta name="twitter:description" content="Ten thousand live wallpapers — anime, landscapes, games and more — free, on every display, out of the way when you work.">
+<link rel="icon" href="assets/logo.png" type="image/png">
+<meta name="theme-color" content="#22261f">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<link rel="stylesheet" href="assets/moments/word-highlight/moment.css">
+<link rel="stylesheet" href="assets/moments/liquid-type/moment.css">
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/files/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<!-- self-hosted variable fonts (no external CDNs); the palette and type deal from
+     node scripts/start.mjs css --page software --palette clay-pine --type manrope --radius round.
+     This <style> stays after the kit links: layout.css resets --ly-scale. -->
+<style>
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("assets/fonts/manrope.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 500; font-display: swap; src: url("assets/fonts/jetbrainsmono.woff2") format("woff2"); }
+:root {
+  --p-bg: #efe9e0; --p-surface: #e2d9cb; --p-ink: #22261f; --p-muted: #5a5c53;
+  --p-accent: #2e5b44; --p-accent-ink: #ffffff; --p-action: #2e5b44; --p-action-ink: #ffffff;
+  --p-inv-bg: #22261f; --p-inv-surface: #2e322a; --p-inv-ink: #efe9e0; --p-inv-muted: #a19e96;
+  --p-inv-accent: #efe9e0; --p-inv-accent-ink: #22261f; --p-inv-action: #efe9e0; --p-inv-action-ink: #22261f;
+  --font-display: "Manrope", system-ui, sans-serif;
+  --font-text: "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+/* the dark theme (the default): the page's base tokens take the deep pine ground. The lit grounds
+   (sage, sand) and the --p-inv-* tokens stay fixed, so a lit panel reads the same in both themes;
+   the nav's toggle flips data-theme and the page re-derives its tone and grounds. */
+html[data-theme="dark"] {
+  --p-bg: #22261f; --p-surface: #2e322a; --p-ink: #efe9e0; --p-muted: #a19e96;
+  --p-accent: #7fb894; --p-accent-ink: #16241b; --p-action: #7fb894; --p-action-ink: #16241b;
+}
+</style>
+<link rel="stylesheet" href="styles.css">
+<!-- the hero's entrance, set before the first paint; the 700ms mark fades the words in if the script is late -->
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<!-- the saved theme before the first paint and before the grounds read --p-bg, so the page never flashes -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("lw-theme");
+      if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+    } catch (e) {}
+  })();
+</script>
+<!-- the grounds' page tokens before the first paint (plain, not deferred) -->
+<script src="assets/backgrounds/backgrounds.js"></script>
+<!-- moments (two dealt for this page: word-highlight, liquid-type): the guard, then one preload for the
+     core, its lib and each dealt moment. system.js mounts them. -->
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>LiveWallspace</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#demo" aria-current="page">Demo</a></div>
+      <div class="nav__item"><a class="nav__link" href="#wallpapers">Wallpapers</a></div>
+      <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">FAQ</a></div>
+    </nav>
+    <div class="nav__actions">
+      <button class="theme-toggle" type="button" aria-label="Switch to the light theme" aria-pressed="true">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="3.2"/>
+          <path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.8 9.4A6.2 6.2 0 0 1 6.6 2.2a6.2 6.2 0 1 0 7.2 7.2z"/>
+        </svg>
+      </button>
+      <a class="btn btn--primary download-btn" href="https://github.com/d22cs051/LiveWallspace/releases">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" id="hero" data-enter aria-labelledby="hero-h">
+    <!-- The floating wall: one canvas drawing three depth rows of sample wallpapers in perspective
+         behind the words and the app's board. A canvas is the kit's only valid section-level layer
+         (SR-6 T1), so the 3D lives in its pixels, not in tilted DOM boxes; it takes no focus, no
+         clicks and never runs under prefers-reduced-motion. -->
+    <canvas class="wall-canvas" aria-hidden="true"></canvas>
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">The free live wallpaper app for Mac</h1>
+        <p class="hero__lead">Ten thousand live wallpapers — anime, landscapes, games and more — free, on every display, out of the way when you work.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary download-btn" href="https://github.com/d22cs051/LiveWallspace/releases">Download for macOS</a>
+          <a class="btn btn--secondary" href="#demo">Watch the demo</a>
+        </div>
+        <p class="hero__lead muted">Free · macOS 26+ · no account needed</p>
+      </div>
+      <div class="hero__art span-6 start-7" role="img" aria-label="The LiveWallspace app on a Mac, Explore screen, with live wallpapers to import and apply">
+        <div class="ly-piece ly-piece--main" aria-hidden="true">
+          <img src="assets/screens/explore-window.webp" alt="" width="1185" height="1286" srcset="assets/screens/explore-760.webp 760w, assets/screens/explore-window.webp 1185w" sizes="(max-width: 639px) 340px, 600px">
+        </div>
+        <div class="ly-piece ly-piece--note" aria-hidden="true">
+          <div class="lw-note">
+            <span class="lw-note__thumb"><img src="assets/samples/small/12.jpg" alt="" width="280" height="158"></span>
+            <span class="lw-note__text"><strong>Minimalist Desert Sunset</strong><span>Live · 4K · set to all displays</span></span>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="demo" aria-labelledby="demo-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="demo-h">See the app in motion</h2>
+        <p>Fifteen seconds of the app: a sample from MoeWalls, one click, a live desktop.</p>
+      </div>
+      <div class="fill grid">
+        <figure class="frame frame--photo frame--fill span-12">
+          <video controls preload="none" playsinline width="2560" height="1440" poster="assets/sample-video-poster.jpg">
+            <source src="assets/sample-video.mp4" type="video/mp4">
+          </video>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="wallpapers" aria-labelledby="wallpapers-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="wallpapers-h">A look at the wallpaper collection</h2>
+          <p>Sample wallpapers from MoeWalls.com — browse the full 10,000+ collection in-app.</p>
+        </div>
+        <div class="grid" id="wallpaper-grid">Sample wallpapers will appear here soon.</div>
+      </div>
+      <div class="group">
+        <div class="grid" id="wallpaper-grid-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="idea" data-moment="word-highlight" aria-label="The idea">
+    <div class="wrap">
+      <p class="t-label">The idea</p>
+      <p class="mo-wh__text">Ten thousand live wallpapers, one <strong>calm</strong> desktop. LiveWallspace keeps the scene moving and the battery meter in check.</p>
+      <div class="grid steps">
+        <article class="card span-4">
+          <svg class="step-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v9m0 0 5-5m-5 5-5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>Install it</h3>
+          <p>Drag it into Applications and open it — that&rsquo;s the whole setup.</p>
+        </article>
+        <article class="card span-4">
+          <svg class="step-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <h3>Pick a scene</h3>
+          <p>Browse the full MoeWalls library in-app, or drop in your own MP4 or MOV.</p>
+        </article>
+        <article class="card span-4">
+          <svg class="step-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7.5" width="13" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19 11v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 10.5v3M13.5 10.5v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <h3>Set it and forget it</h3>
+          <p>Every display gets its own live scene. It pauses itself on low battery and resumes when you plug back in.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">Features that stay out of the way</h2>
+          <p>A live desktop that respects your monitors, your battery and your workflow.</p>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Keeps every display live</h3>
+            <p>Each monitor holds its own wallpaper at full native resolution. Plug in, move or unplug screens and every display keeps its scene — no restart, no re-set, nothing to do.</p>
+            <div class="panel" data-fx="aurora-curtains" data-fx-seed="21">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px" data-ui-loop>
+                <div class="ui ui-panel ui-win" data-ui="window" data-open="Open" data-work="Working" data-done="Replied">
+                  <div class="ui-win__bar">
+                    <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 195"><g> <path d="M118.249172,51.2326115 L118.249172,194.005605 L0,194.005605 L118.249172,51.2326115 Z M118.249172,2.84217094e-14 C118.249172,32.6440764 91.7686624,59.124586 59.124586,59.124586 C26.4805096,59.124586 0,32.6440764 0,2.84217094e-14 L118.249172,2.84217094e-14 Z M137.750828,194.005605 C137.750828,161.328917 164.198726,134.881019 196.875414,134.881019 C229.552102,134.881019 256,161.361529 256,194.005605 L137.750828,194.005605 Z M137.750828,142.740382 L137.750828,0 L256,0 L137.750828,142.740382 Z" fill="currentColor"></path> </g></svg>Support <i>/</i> <b>Open</b></span>
+                    <span class="ui-spacer"></span>
+                    <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+                  </div>
+                  <div class="ui-win__body">
+                    <nav class="ui-win__side" aria-hidden="true">
+                      <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Open<em>24</em></span>
+                      <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Mine<em>6</em></span>
+                      <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Waiting<em>3</em></span>
+                      <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Solved</span>
+                      <span class="ui-win__label">Views</span>
+                      <span class="ui-win__nav"><span class="ui-win__hash">#</span>Refunds</span>
+                      <span class="ui-win__nav"><span class="ui-win__hash">#</span>Shipping</span>
+                    </nav>
+                    <div class="ui-win__main">
+                      <div class="ui-win__cols" aria-hidden="true"><span>Customer</span><span>Subject</span><span>Status</span><span>Age</span></div>
+                      <ul class="ui-win__rows">
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">LF</span><span class="ui-win__who">Lena Fischer</span><span class="ui-win__sub">Lamp arrived broken</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">2m</span></li>
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">OM</span><span class="ui-win__who">Omar Malik</span><span class="ui-win__sub">New delivery address</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">6m</span></li>
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">JS</span><span class="ui-win__who">Julia Sousa</span><span class="ui-win__sub">Invoice for October</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">11m</span></li>
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">TK</span><span class="ui-win__who">Tom Keller</span><span class="ui-win__sub">Cancel subscription</span><span class="ui-win__st is-you" data-st>Needs you</span><span class="ui-win__age">18m</span></li>
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">AR</span><span class="ui-win__who">Ana Ruiz</span><span class="ui-win__sub">Where is my order?</span><span class="ui-win__st is-done" data-st>Solved</span><span class="ui-win__age">24m</span></li>
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">NB</span><span class="ui-win__who">Noah Brandt</span><span class="ui-win__sub">Wrong size, exchange</span><span class="ui-win__st is-done" data-st>Solved</span><span class="ui-win__age">31m</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Goes easy on the Mac battery</h3>
+            <p>Below 20% charge the scenes pause and the desktop goes static. On power they resume exactly where they stopped, so a live desktop never shortens your battery by a minute.</p>
+            <div class="panel" data-fx="gradient-mesh" data-fx-seed="7">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px">
+                <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                  <div class="ui-head">
+                    <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                    <div class="ui-title">What Relay may do</div>
+                    <span class="ui-spacer"></span>
+                    <div class="ui-meta" data-tg-count>4 of 5 on</div>
+                  </div>
+                  <ul class="ui-toggles__list">
+                    <li class="ui-tg">
+                      <span class="ui-tg__text"><span class="ui-tg__label">Refunds up to &euro;100</span><span class="ui-tg__sub">Above that, it asks a person</span></span>
+                      <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Refunds up to 100 euros"><i></i></button>
+                    </li>
+                    <li class="ui-tg">
+                      <span class="ui-tg__text"><span class="ui-tg__label">Change orders before they ship</span><span class="ui-tg__sub">Address, size, colour</span></span>
+                      <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Change orders before they ship"><i></i></button>
+                    </li>
+                    <li class="ui-tg">
+                      <span class="ui-tg__text"><span class="ui-tg__label">Cancel subscriptions</span><span class="ui-tg__sub">Hands the customer to your team</span></span>
+                      <button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Cancel subscriptions"><i></i></button>
+                    </li>
+                    <li class="ui-tg">
+                      <span class="ui-tg__text"><span class="ui-tg__label">Reply in the customer&rsquo;s language</span><span class="ui-tg__sub">32 languages</span></span>
+                      <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Reply in the customer's language"><i></i></button>
+                    </li>
+                    <li class="ui-tg">
+                      <span class="ui-tg__text"><span class="ui-tg__label">Give store credit</span><span class="ui-tg__sub">Up to &euro;25, once per customer</span></span>
+                      <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Give store credit"><i></i></button>
+                    </li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Imports your own video wallpapers</h3>
+          <p>Drop in any local MP4 or MOV and it plays as a wallpaper in seconds, beside the built-in collection, with the same controls and the same per-display settings as the rest.</p>
+          <div class="panel" data-fx="orb-sphere" data-fx-seed="13">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px">
+              <div class="ui ui-files" data-ui="files" data-reading="Reading {n} of {total}">
+                <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>6 files read</span></div>
+                <ul class="ui-files__grid">
+                  <li class="ui-file is-done">
+                    <span class="ui-file__icon"><img src="assets/ui/icons/zendesk.svg" alt="" width="24" height="24"></span>
+                    <span class="ui-file__name">Saved replies</span>
+                    <span class="ui-file__kind">Zendesk</span>
+                    <span class="ui-file__bar"><i></i></span>
+                    <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </li>
+                  <li class="ui-file is-done">
+                    <span class="ui-file__icon"><img src="assets/ui/icons/notion.svg" alt="" width="24" height="24"></span>
+                    <span class="ui-file__name">Help center</span>
+                    <span class="ui-file__kind">Notion</span>
+                    <span class="ui-file__bar"><i></i></span>
+                    <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </li>
+                  <li class="ui-file is-done">
+                    <span class="ui-file__icon"><img src="assets/ui/icons/google-docs.svg" alt="" width="24" height="24"></span>
+                    <span class="ui-file__name">Shipping FAQ</span>
+                    <span class="ui-file__kind">Google Docs</span>
+                    <span class="ui-file__bar"><i></i></span>
+                    <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </li>
+                  <li class="ui-file is-done">
+                    <span class="ui-file__icon"><img src="assets/ui/icons/confluence.svg" alt="" width="24" height="24"></span>
+                    <span class="ui-file__name">Returns process</span>
+                    <span class="ui-file__kind">Confluence</span>
+                    <span class="ui-file__bar"><i></i></span>
+                    <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </li>
+                  <li class="ui-file is-done">
+                    <span class="ui-file__icon"><svg class="ui-file__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 2.75h8L18.75 7.25v14H6.25z"/><path d="M14 2.75v4.75h4.75M9 12.5h6.5M9 15.5h6.5M9 18.5h4"/></svg></span>
+                    <span class="ui-file__name">Refund policy.pdf</span>
+                    <span class="ui-file__kind">PDF</span>
+                    <span class="ui-file__bar"><i></i></span>
+                    <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </li>
+                  <li class="ui-file is-done">
+                    <span class="ui-file__icon"><img src="assets/ui/icons/md.svg" alt="" width="24" height="24"></span>
+                    <span class="ui-file__name">Tone of voice.md</span>
+                    <span class="ui-file__kind">Markdown</span>
+                    <span class="ui-file__bar"><i></i></span>
+                    <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Stays free, for good</h3>
+          <p>The whole library, every setting and every update cost nothing at all. No account, no subscription, nothing locked behind a paywall — free is the entire price, forever.</p>
+          <div class="panel" data-fx="silk-folds" data-fx-seed="4">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px">
+              <div class="ui ui-panel ui-checks" data-ui="checklist">
+                <div class="ui-checks__head">
+                  <div class="ui-title">Launch checklist</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-checks-count>2 of 5</div>
+                </div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Connect your domain</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Import 1,200 contacts</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Write the welcome email</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Send a test to yourself</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Schedule for Monday 9:00</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+      <p class="feat-strip">Per-display wallpapers&ensp;·&ensp;MP4 / MOV import&ensp;·&ensp;Pauses at low battery&ensp;·&ensp;Runs from the menu bar</p>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="pricing-h">Pricing</h2>
+        <p>One price, for the whole library.</p>
+      </div>
+      <div class="grid fill">
+        <div class="split-col span-6">
+          <h3>Free forever</h3>
+          <p class="t-stat">$0 <span class="muted">forever</span></p>
+          <ul class="checks">
+            <li>10,000+ live wallpapers, all free</li>
+            <li>Every display, at native resolution</li>
+            <li>Import your own MP4 and MOV</li>
+            <li>macOS 26 and later</li>
+          </ul>
+          <ul class="checks checks--quiet">
+            <li>No account, no subscription</li>
+            <li>Syncs into macOS Wallpaper settings (Custom Videos)</li>
+          </ul>
+          <a class="btn btn--primary download-btn split-col__end" href="https://github.com/d22cs051/LiveWallspace/releases">Download for macOS</a>
+        </div>
+        <div class="panel span-6" data-fx="soft-light-bars" data-fx-seed="9">
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px">
+            <div class="ui ui-panel ui-stat" data-ui="stat" data-from="61" data-to="68" data-suffix="%">
+              <div class="ui-stat__head">
+                <div class="ui-stat__top">
+                  <span class="ui-stat__label">Solved without a person</span>
+                  <span class="ui-stat__range">Last 14 days<svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></span>
+                </div>
+                <div class="ui-stat__line">
+                  <span class="ui-stat__num" data-stat-num>68%</span>
+                  <span class="ui-chip ui-chip--plain ui-stat__delta"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 9.5v-7M3 5.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>7 pts</span>
+                  <span class="ui-stat__sub">vs. the 14 days before</span>
+                </div>
+              </div>
+              <div class="ui-stat__chart">
+                <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                  <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                  <g class="ui-stat__bars"><rect rx="3" x="0.00" y="49.04" width="21.14" height="70.96"/><rect rx="3" x="29.14" y="40.86" width="21.14" height="79.14"/><rect rx="3" x="58.29" y="44.95" width="21.14" height="75.05"/><rect rx="3" x="87.43" y="36.76" width="21.14" height="83.24"/><rect rx="3" x="116.57" y="42.22" width="21.14" height="77.78"/><rect rx="3" x="145.71" y="34.04" width="21.14" height="85.96"/><rect rx="3" x="174.86" y="38.13" width="21.14" height="81.87"/><rect rx="3" x="204.00" y="29.94" width="21.14" height="90.06"/><rect rx="3" x="233.14" y="35.40" width="21.14" height="84.60"/><rect rx="3" x="262.29" y="25.85" width="21.14" height="94.15"/><rect rx="3" x="291.43" y="31.31" width="21.14" height="88.69"/><rect rx="3" x="320.57" y="23.12" width="21.14" height="96.88"/><rect rx="3" x="349.71" y="27.21" width="21.14" height="92.79"/><rect rx="3" x="378.86" y="16.30" width="21.14" height="103.70"/></g>
+                </svg>
+                <div class="ui-stat__axis" aria-hidden="true"><span>Oct 18</span><span>Oct 25</span><span>Today</span></div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="moment" aria-labelledby="moment-h">
+    <div class="wrap">
+      <div class="section-head moment-head">
+        <h2 id="moment-h" class="mo-lt__type" data-moment="liquid-type" data-moment-opts='{"strength":1}'>The app just moves.</h2>
+        <p>A scene on your desktop, running while you work — and quiet when you don't need it.</p>
+      </div>
+      <dl class="stats">
+        <div><dt>Live wallpapers in the library</dt><dd class="t-stat">10,000+</dd></div>
+        <div><dt>The whole library, forever</dt><dd class="t-stat">$0</dd></div>
+        <div><dt>Every display, at native</dt><dd class="t-stat">4K</dd></div>
+      </dl>
+      <p>It's a scene for your desk, not a second job: LiveWallspace takes one click, asks nothing, and sits still until you need it back.</p>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-h">Questions</h2>
+      </div>
+      <div class="grid fill">
+        <div class="faq span-6">
+          <div class="faq__item"><h3>Is LiveWallspace really free?</h3><p>Yes. The app and the full 10,000+ wallpaper library are free, with no account and no subscription. If you like it, you can support development on Ko-fi.</p></div>
+          <div class="faq__item"><h3>Which macOS versions are supported?</h3><p>macOS 26 and later. LiveWallspace runs as a menu-bar app and stays out of the way of everything else on your Mac.</p></div>
+          <div class="faq__item"><h3>Can I use a different wallpaper on each monitor?</h3><p>Yes. Every display keeps its own wallpaper at native resolution, and the setup follows you when you rearrange or connect screens.</p></div>
+          <div class="faq__item"><h3>How does the app behave on battery?</h3><p>When your battery drops to 20%, the scenes pause automatically and resume when you plug back in.</p></div>
+          <div class="faq__item"><h3>Can I set my own video as a wallpaper?</h3><p>Yes — import any local MP4 or MOV file and set it beside the built-in collection, or pull a sample straight in from MoeWalls.</p></div>
+        </div>
+        <div class="panel span-6" data-fx="orb-sphere" data-fx-seed="17">
+          <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px">
+            <div class="ui ui-panel ui-win" data-ui="window" data-open="Open" data-work="Working" data-done="Replied">
+              <div class="ui-win__bar">
+                <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 195"><g> <path d="M118.249172,51.2326115 L118.249172,194.005605 L0,194.005605 L118.249172,51.2326115 Z M118.249172,2.84217094e-14 C118.249172,32.6440764 91.7686624,59.124586 59.124586,59.124586 C26.4805096,59.124586 0,32.6440764 0,2.84217094e-14 L118.249172,2.84217094e-14 Z M137.750828,194.005605 C137.750828,161.328917 164.198726,134.881019 196.875414,134.881019 C229.552102,134.881019 256,161.361529 256,194.005605 L137.750828,194.005605 Z M137.750828,142.740382 L137.750828,0 L256,0 L137.750828,142.740382 Z" fill="currentColor"></path> </g></svg>Support <i>/</i> <b>Open</b></span>
+                <span class="ui-spacer"></span>
+                <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+              </div>
+              <div class="ui-win__body">
+                <nav class="ui-win__side" aria-hidden="true">
+                  <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Open<em>24</em></span>
+                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Mine<em>6</em></span>
+                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Waiting<em>3</em></span>
+                  <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Solved</span>
+                  <span class="ui-win__label">Views</span>
+                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Refunds</span>
+                  <span class="ui-win__nav"><span class="ui-win__hash">#</span>Shipping</span>
+                </nav>
+                <div class="ui-win__main">
+                  <div class="ui-win__cols" aria-hidden="true"><span>Customer</span><span>Subject</span><span>Status</span><span>Age</span></div>
+                  <ul class="ui-win__rows">
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">LF</span><span class="ui-win__who">Lena Fischer</span><span class="ui-win__sub">Lamp arrived broken</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">2m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">OM</span><span class="ui-win__who">Omar Malik</span><span class="ui-win__sub">New delivery address</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">6m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">JS</span><span class="ui-win__who">Julia Sousa</span><span class="ui-win__sub">Invoice for October</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">11m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">TK</span><span class="ui-win__who">Tom Keller</span><span class="ui-win__sub">Cancel subscription</span><span class="ui-win__st is-you" data-st>Needs you</span><span class="ui-win__age">18m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">AR</span><span class="ui-win__who">Ana Ruiz</span><span class="ui-win__sub">Where is my order?</span><span class="ui-win__st is-done" data-st>Solved</span><span class="ui-win__age">24m</span></li>
+                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">NB</span><span class="ui-win__who">Noah Brandt</span><span class="ui-win__sub">Wrong size, exchange</span><span class="ui-win__st is-done" data-st>Solved</span><span class="ui-win__age">31m</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head"><h2 id="close-h">Make your desktop move</h2></div>
+      <a class="btn btn--primary btn--xl btn--wide download-btn" href="https://github.com/d22cs051/LiveWallspace/releases">Download for macOS<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <p class="close-sub">It takes one click, and then it stays out of your way.</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-5">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>LiveWallspace</a>
+          <p class="footer__lede">Free live wallpapers for macOS.</p>
+        </div>
+        <div class="span-3 start-7 footer__col"><h4>Page</h4><ul><li><a href="#demo">Demo</a></li><li><a href="#wallpapers">Wallpapers</a></li><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+        <div class="span-3 footer__col"><h4>Elsewhere</h4><ul><li><a href="https://github.com/d22cs051/LiveWallspace" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://ko-fi.com/troncorp" target="_blank" rel="noopener">Ko-fi</a></li><li><a href="https://moewalls.com" target="_blank" rel="noopener">MoeWalls</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 LiveWallspace</span>
+        <details class="credits"><summary>All sample wallpapers and the demo video are from MoeWalls.com. Artwork and video remain the property of their respective owners.</summary></details>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

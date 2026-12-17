@@ -17,3 +17,14 @@ Package.resolved
 
 # Editor
 .vscode/
+
+# downloaded reference samples and runtime caches (workspace)
+.DS_Store
+.vscode/
+Build/
+tools/moe_download_samples/
+livewallspace-image-cache/
+website/.taste-skill/
+__pycache__/
+*.pyc
+node_modules/

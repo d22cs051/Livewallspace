@@ -1,0 +1,166 @@
+/* LiveWallspace page rules, on top of the taste-skill kit.
+   Rhythm, grid, type, buttons, cards, motion and the moments are the kit's;
+   this file only adds what sits inside a visual the kit lacks. */
+
+/* ---------------------------------------------------------------- theme toggle
+   the nav's round button: the sun shows on a dark page (a click brings the light), the moon on a
+   light one; a quiet fill and a stronger edge on hover, a small press. 36px, the bar's height. */
+.theme-toggle {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none;
+  padding: 0; border: 1px solid var(--line); border-radius: var(--r-btn);
+  background: transparent; color: var(--ink); cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.theme-toggle:hover { background: color-mix(in oklab, var(--ink) 7%, transparent); border-color: var(--line-strong); }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle__icon { width: 17px; height: 17px; }
+.theme-toggle__icon--sun, .theme-toggle__icon--moon { display: none; }
+html[data-theme="dark"] .theme-toggle__icon--sun { display: block; }
+html[data-theme="light"] .theme-toggle__icon--moon { display: block; }
+
+/* ---------------------------------------------------------------- hero collage
+   The lit ground of the art frame: the page's sage with one soft light and a fine grain,
+   so the window and the note card sit on a board, not on the page ground. */
+.hero__art {
+  background:
+    radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+    radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
+    var(--ground-bg);
+}
+.hero__art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* the main piece is a real window screenshot (position and width from layout.css):
+   round its corners the way macOS does and let it cast the collage's one shadow */
+.hero__art > .ly-piece--main { border-radius: 14px; overflow: hidden; box-shadow: 0 24px 64px rgb(34 38 31 / .32); }
+.hero__art > .ly-piece--main img { display: block; width: 100%; height: auto; }
+/* the result card: 300px wide, flush with the window's left edge at the frame's lower-left corner */
+.hero__art > .ly-piece--note { left: var(--s-8); bottom: var(--s-6); width: 300px; z-index: 2; }
+
+/* ---------------------------------------------------------------- floating wallpaper wall (3D)
+   One canvas draws three depth rows of sample wallpapers in perspective behind the words and the
+   app's board — a slow stack that leans with the pointer. The kit only accepts an img, picture,
+   video or canvas as a section's own layer (SR-6 T1), so the 3D lives in the pixels: no tilted DOM
+   boxes, no box past the container lines. Under prefers-reduced-motion it draws once, still. */
+.hero { position: relative; }
+/* it starts under the fixed bar (--nav) rather than at the section's top edge, so nothing the
+   page draws is ever judged as lying beneath the nav on the first screen */
+.wall-canvas {
+  position: absolute; left: 0; right: 0; top: var(--nav, 72px); height: calc(100% - var(--nav, 72px));
+  z-index: 0; width: 100%; pointer-events: none;
+}
+/* the canvas is a positioned layer at z 0; the words and the board ride above it */
+.hero > .wrap { position: relative; z-index: 1; }
+.lw-note {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--ground-surface);
+  border: 1px solid color-mix(in oklab, var(--ground-ink) 12%, transparent);
+  box-shadow: 0 12px 32px rgb(34 38 31 / .22);
+}
+.lw-note__thumb { flex: none; width: 44px; height: 44px; border-radius: 8px; overflow: clip; background: var(--ground-bg); }
+.lw-note__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lw-note__text { display: grid; gap: 2px; min-width: 0; }
+.lw-note__text strong { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ground-ink); }
+.lw-note__text span { font-size: 12.5px; line-height: 1.3; color: var(--ground-muted); }
+
+/* ---------------------------------------------------------------- demo
+   the video runs from the container's left line to its right line and takes what the screen leaves
+   under the heading, so the section holds one full-width scene, not a centred strip. Its subject
+   is centred, so the cover crop keeps it. */
+#demo .frame--fill > video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+
+/* ---------------------------------------------------------------- wallpaper gallery
+   the sample thumbnails are 728x410 (16:9); the kit's .tile--wide keeps that ratio and the second
+   grid's last row takes a square crop, so the gallery's two rows line up and the section holds
+   its two screens. The tile's one column is pinned to the tile's own width (the name's
+   max-content would otherwise stretch the picture past the tile on a phone). */
+#wallpapers .tile { grid-template-columns: minmax(0, 1fr); }
+#wallpapers .tile__media { border-radius: var(--r-md); }
+#wallpapers .tile--portrait { --tile-ratio: 1 / 1; }
+
+/* ---------------------------------------------------------------- statement (word-highlight moment)
+   the label and the statement share one left line, with room between */
+#idea .wrap > p + p { margin-top: var(--s-5); }
+/* the idea screen carries its three steps under the quote now that they fit a screen: centre the
+   whole block instead of letting the air gather below it */
+#idea .wrap { display: flex; flex-direction: column; justify-content: center; }
+#idea .mo-wh__text + .steps { margin-top: var(--s-5); }
+#idea .step-ico { width: 24px; height: 24px; color: var(--action); flex-shrink: 0; }
+
+/* ---------------------------------------------------------------- quiet facts added this round
+   one muted line under the feature cards, two quiet rows under the price list, and one under the
+   closing CTA — all in the page's own voice, none of them a new block */
+.feat-strip { margin-top: var(--s-5); max-width: 760px; color: var(--ink); font-size: var(--t-small); line-height: 1.6; }
+.close-sub { margin: 0; color: var(--muted); font-size: var(--t-small); line-height: 1.5; }
+.checks--quiet { margin-top: var(--s-5); gap: var(--s-2); font-size: var(--t-small); color: var(--ink); }
+
+/* ---------------------------------------------------------------- features
+   the four open cards fill their two screens: a 300px panel floor on a desktop (the kit's own
+   180px phone crop sits under it), and a shorter fade so each fragment keeps its shape */
+@media (min-width: 1024px) {
+  #features .panel { --p-h: 300px; }
+  #features .stage { --fade-h: 40px; }
+}
+
+/* ---------------------------------------------------------------- pricing
+   the split's words: the plan's name at the card-title size, the one price in the stat size */
+#pricing .split-col > h3 { font-size: var(--t-card); }
+
+/* ---------------------------------------------------------------- moment
+   the stats row and the closing line fill the statement's screen under its type */
+#moment .stats + p { margin-top: var(--s-5); }
+
+/* ---------------------------------------------------------------- faq
+   the answers' rows tighten on a desktop, so the five hold their one screen beside the panel */
+@media (min-width: 1024px) {
+  #faq .faq > :is(.faq__item, details) { padding: var(--s-4) 0; }
+}
+
+/* ---------------------------------------------------------------- gallery words
+   the tile's words sit on their own calm shelf, not over the photo under them: a quiet surface
+   keeps the title legible at every width and under any scroll position, where the open-tile
+   pattern left it reading against busy pictures */
+#wallpapers .tile__head {
+  background: color-mix(in oklab, var(--surface) 85%, transparent);
+  border-radius: var(--r-md);
+  padding: 2px var(--s-4);
+}
+/* the gallery's first group must end inside the two-screen cap at 1440: a tighter heading gap
+   buys the rows back without touching the tiles themselves */
+#wallpapers .section-head { margin-bottom: 36px; }
+/* the words wrap inside their own shelf: a flex item otherwise refuses to shrink below its text
+   (min-width: auto), so one long line would run past the tile into its neighbour's */
+#wallpapers .tile__head > h3 { min-width: 0; overflow-wrap: anywhere; }
+
+
+/* ---------------------------------------------------------------- nav
+   the wordmark and its mark share one line, so the bar's edges stay symmetric */
+.nav__logo { display: flex; align-items: center; }
+
+/* ---------------------------------------------------------------- phone
+   the hero stacks: text, then the collage. Keep the result card inside the frame
+   and let the window run to the frame's right edge like on the desk. */
+@media (max-width: 1023px) {
+  .hero__art > .ly-piece--note { width: min(300px, calc(100% - 2 * var(--s-6))); }
+}
+@media (max-width: 639px) {
+  /* the gallery runs two-up with the name alone under each tile: the base rule already keeps
+     one ellipsised line, and the category chip waits for a wider screen */
+  #wallpapers .tile__price { display: none; }
+  /* on a phone the second row of samples is the overflow: hiding it keeps the gallery a
+     curated first pass sized to its own content — dense and one-and-change screens, which
+     is what the two-screen rule asks for. Desktop shows all sixteen. */
+  #wallpapers #wallpaper-grid-2 { display: none; }
+  #wallpapers { min-height: auto; }
+  /* the features strip pushed the section a hair past two screens. On a phone its four facts
+     already live in the cards, the idea steps and the FAQ, so it hides there; desktop keeps it */
+  #features .feat-strip { display: none; }
+  #features .section-head { margin-bottom: var(--s-4); }
+  /* a stacked split's words and panel are taller than one phone screen: the grid takes its
+     content's height and the section grows, instead of the .fill squeezing it past the foot */
+  #pricing .grid.fill, #faq .grid.fill { flex: none; }
+  /* the four open cards hold their two phone screens: a shorter panel crop, the same fragment */
+  #features .panel { --p-h: 150px; }
+}
