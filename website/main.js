@@ -168,8 +168,9 @@ const DOWNLOAD_URL = "https://github.com/d22cs051/LiveWallspace/releases";
      Three depth rows of sample wallpapers drawn in perspective behind the hero's words. The kit
      accepts only an img, picture, video or canvas as a section's own layer (SR-6 T1), so the 3D
      lives in this canvas' pixels: no tilted DOM boxes to measure. Rows lean with the cursor (fine
-     pointers only), drift on their own slow cycles, and under prefers-reduced-motion one frame is
-     drawn and left still. */
+     pointers only), drift on their own slow cycles, drag back against the scroll at their own
+     depth — the far band lags most — and under prefers-reduced-motion one frame is drawn and
+     left still. */
   function initWallCanvas() {
     var canvas = document.querySelector(".wall-canvas");
     var hero = document.getElementById("hero") || (canvas && canvas.closest(".hero"));
@@ -181,11 +182,12 @@ const DOWNLOAD_URL = "https://github.com/d22cs051/LiveWallspace/releases";
     var finePointer = window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(pointer: coarse)").matches;
 
     /* one row per depth band: width as a fraction of the hero, its own lean (roll) and tilt
-       (pitch, drawn as a vertical squeeze), travel toward the cursor, and how far in it sits */
+       (pitch, drawn as a vertical squeeze), travel toward the cursor, how far in it sits, and
+       how far back it drags when the page scrolls past the hero */
     var rows = [
-      { imgs: ["01.jpg", "04.jpg", "08.jpg", "11.jpg"], w: 0.093, left: 0.05, top: 0.12, alpha: 0.4, blur: 2, roll: -0.16, squeeze: 0.86, travel: 0.9 },
-      { imgs: ["02.jpg", "05.jpg", "09.jpg", "14.jpg"], w: 0.13, right: 0.06, top: 0.57, alpha: 0.6, blur: 1, roll: 0.11, squeeze: 0.92, travel: 2.4 },
-      { imgs: ["03.jpg", "15.jpg"], w: 0.18, left: 0.06, bottom: 0.07, alpha: 0.88, blur: 0, roll: -0.09, squeeze: 0.94, travel: 4.2 }
+      { imgs: ["01.jpg", "04.jpg", "08.jpg", "11.jpg"], w: 0.093, left: 0.05, top: 0.12, alpha: 0.4, blur: 2, roll: -0.16, squeeze: 0.86, travel: 0.9, parallax: 0.34 },
+      { imgs: ["02.jpg", "05.jpg", "09.jpg", "14.jpg"], w: 0.13, right: 0.06, top: 0.57, alpha: 0.6, blur: 1, roll: 0.11, squeeze: 0.92, travel: 2.4, parallax: 0.2 },
+      { imgs: ["03.jpg", "15.jpg"], w: 0.18, left: 0.06, bottom: 0.07, alpha: 0.88, blur: 0, roll: -0.09, squeeze: 0.94, travel: 4.2, parallax: 0.08 }
     ];
 
     var loaded = {};
@@ -237,6 +239,11 @@ const DOWNLOAD_URL = "https://github.com/d22cs051/LiveWallspace/releases";
 
     function draw() {
       ctx.clearRect(0, 0, size.w, size.h);
+      /* parallax depth from the scroll itself: as the hero leaves upward, each row drags back by
+         its own fraction of a screen — the near band keeps pace with the page, the far blurred
+         one lags behind, which reads as true depth. One clamped read per frame; still pages stay
+         at zero offset */
+      var p = still ? 0 : Math.min(1.35, Math.max(-0.25, window.scrollY / size.h));
       rows.forEach(function (row, ri) {
         var cardW = Math.min(Math.max(row.w * size.w, 64), 320);
         var cardH = cardW * (410 / 728);
@@ -254,7 +261,9 @@ const DOWNLOAD_URL = "https://github.com/d22cs051/LiveWallspace/releases";
           if (!still) cy += Math.sin(clock * 0.55 + ri * 1.7 + i * 0.9) * (cardH * 0.06);
           cx += eased.x * row.travel;
           cy += eased.y * row.travel * 0.6;
-          drawCard(image, cx, cy, cardW, cardH, row.roll + eased.x * row.travel * 0.004, row.squeeze, row.alpha, still ? 0 : row.blur);
+          /* scroll parallax: each band drags back by its own share of the hero's height */
+          cy += p * size.h * row.parallax;
+          drawCard(image, cx, cy, cardW, cardH, row.roll + eased.x * row.travel * 0.004 + p * row.travel * 0.012, row.squeeze, row.alpha, still ? 0 : row.blur);
         }
       });
     }

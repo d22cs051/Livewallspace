@@ -90,19 +90,15 @@ html[data-theme="light"] .theme-toggle__icon--moon { display: block; }
 #idea .step-ico { width: 24px; height: 24px; color: var(--action); flex-shrink: 0; }
 
 /* ---------------------------------------------------------------- quiet facts added this round
-   one muted line under the feature cards, two quiet rows under the price list, and one under the
-   closing CTA — all in the page's own voice, none of them a new block */
-.feat-strip { margin-top: var(--s-5); max-width: 760px; color: var(--ink); font-size: var(--t-small); line-height: 1.6; }
+   two quiet rows under the price list, and one muted line under the closing CTA — all in the
+   page's own voice, none of them a new block */
 .close-sub { margin: 0; color: var(--muted); font-size: var(--t-small); line-height: 1.5; }
 .checks--quiet { margin-top: var(--s-5); gap: var(--s-2); font-size: var(--t-small); color: var(--ink); }
-
-/* ---------------------------------------------------------------- features
-   the four open cards fill their two screens: a 300px panel floor on a desktop (the kit's own
-   180px phone crop sits under it), and a shorter fade so each fragment keeps its shape */
-@media (min-width: 1024px) {
-  #features .panel { --p-h: 300px; }
-  #features .stage { --fade-h: 40px; }
-}
+/* every section sits exactly on its screen in the kit's stack, but a section whose content is
+   shorter than that used to pool the leftover as a dead band below it. Short blocks now centre
+   themselves instead — the air splits evenly above and below rather than pooling at the foot —
+   and anything whose media fills the room (stretched frames, stretches) is untouched */
+main > section:not(#hero) > .wrap:not(.grid), footer.closing .closing__cta { justify-content: center; }
 
 /* ---------------------------------------------------------------- pricing
    the split's words: the plan's name at the card-title size, the one price in the stat size */
@@ -154,13 +150,7 @@ html[data-theme="light"] .theme-toggle__icon--moon { display: block; }
      is what the two-screen rule asks for. Desktop shows all sixteen. */
   #wallpapers #wallpaper-grid-2 { display: none; }
   #wallpapers { min-height: auto; }
-  /* the features strip pushed the section a hair past two screens. On a phone its four facts
-     already live in the cards, the idea steps and the FAQ, so it hides there; desktop keeps it */
-  #features .feat-strip { display: none; }
-  #features .section-head { margin-bottom: var(--s-4); }
   /* a stacked split's words and panel are taller than one phone screen: the grid takes its
      content's height and the section grows, instead of the .fill squeezing it past the foot */
   #pricing .grid.fill, #faq .grid.fill { flex: none; }
-  /* the four open cards hold their two phone screens: a shorter panel crop, the same fragment */
-  #features .panel { --p-h: 150px; }
 }
