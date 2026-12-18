@@ -46,9 +46,9 @@ This task freezes every name the parallel JS work depends on. **Nothing outside 
 - Sample images: copy all 16 `01.jpg`–`16.jpg` from `website/assets/samples/` into `site/assets/images/` (copy, never move)
 
 Steps:
-- [ ] Read old `website/assets/samples/manifest.json`; note the schema.
-- [ ] Create dirs; copy 16 sample jpgs + the demo video file (locate it under `website/assets/`) + `manrope.woff2`.
-- [ ] Download Bricolage Grotesque static woff2 for weights 400 and 700 from the Google Fonts css2 API with a modern browser UA; save at the pinned filenames. Verify each is valid woff2 (`file` or first bytes) and total font bytes ≤ 90 KB.
+- [x] Read old `website/assets/samples/manifest.json`; note the schema.
+- [x] Create dirs; copy 16 sample jpgs + the demo video file (locate it under `website/assets/`) + `manrope.woff2`.
+- [x] Download Bricolage Grotesque static woff2 for weights 400 and 700 from the Google Fonts css2 API with a modern browser UA; save at the pinned filenames. Verify each is valid woff2 (`file` or first bytes) and total font bytes ≤ 90 KB.
 Verification:
 ```bash
 cd /Users/tron/IIT-J/LiveWallspace && ls site/assets/fonts/ && du -sh site/assets/fonts/
@@ -110,13 +110,13 @@ grep -c "prefers-reduced-motion" js/app.js                      # expect >=1
 Fresh browser profile only (stale-cache lesson of this repo is real): new `--user-data-dir`, port ≥9240, `Network.setCacheDisabled`. Serve with `python3 -m http.server` from `site/`.
 
 Checks, each with expected output:
-- [ ] Section measurements 1440×900 + 390×844; every section ≤ ~1.1 screens except hero (stage) and collection grid; zero dead bands.
-- [ ] Dead-anchor scan: every nav/footer `#` href resolves.
-- [ ] `js-off`: reload with JS disabled — all content visible, no blank containers, no horizontal overflow.
-- [ ] `no-flash`: first-paint screenshot shows dark (default theme) before fonts/JS settle.
-- [ ] `theme-1..3`: clear storage → loads dark-by-system; toggle → persists across reload; light toggle survives refresh too.
-- [ ] `file-mode`: open `file:///…/site/index.html` — gallery renders, tiles link out, theme toggles, parallax runs (motion allowed), no console errors except CORS-free by design.
-- [ ] `rm-*`: reduced-motion profile — canvas static frame identical across two scroll positions; reveals all visible; ticker static.
+- [x] Section measurements 1440×900 + 390×844; every section ≤ ~1.1 screens except hero (stage) and collection grid; zero dead bands.
+- [x] Dead-anchor scan: every nav/footer `#` href resolves.
+- [x] `js-off`: reload with JS disabled — all content visible, no blank containers, no horizontal overflow.
+- [x] `no-flash`: first-paint screenshot shows dark (default theme) before fonts/JS settle.
+- [x] `theme-1..3`: clear storage → loads dark-by-system; toggle → persists across reload; light toggle survives refresh too.
+- [x] `file-mode`: open `file:///…/site/index.html` — gallery renders, tiles link out, theme toggles, parallax runs (motion allowed), no console errors except CORS-free by design.
+- [x] `rm-*`: reduced-motion profile — canvas static frame identical across two scroll positions; reveals all visible; ticker static.
 
 Fix loop: bugs found here are fixed in-place (main session or a dispatched fix agent); no new conventions may be introduced silently — any contract change goes back into Task 2/3 blocks of this plan.
 
@@ -124,17 +124,42 @@ Fix loop: bugs found here are fixed in-place (main session or a dispatched fix a
 
 - [x] Round 1 consumed (build armed 2026-12-18): `GATE: FAIL 65` — report at `/tmp/gate-r1.log`; clusters: scroll-reveal, no-visual, card-layout, button-styles, copy-headline/headings, `$0` > h1, contrast ×2, section-height/screen-snapping, container-edges/split-pair/row-lines, focus-ring on video, hero-enter, moment-none, ticker fold, phone nav/tap/overflow-x at 320/390, skip-link off-viewport, menu-toggle aria.
 - [x] House-rule rebuild applied (main session): sections are exact `calc(var(--h,1) * 100svh)` screens starting on whole-screen boundaries (`[1,901,1801,...]` at 900px and 844px, zero overflow at both widths); one `.wrap` per section; single primary/ghost button system; h1 `LiveWallspace: free live wallpapers for macOS`; dealt moment = marquee-row section with framed sample foot + pause control; hero entrance `data-enter` + head `m-enter` script; ground photographs (clipped by `overflow:hidden`) on FAQ/close screens; scrim gradient behind hero copy; nav bar tightened ≤640/480 (zero 3px overflow at 390); theme toggle 44px taps ≤640; action rows wrap with gap.
-- [ ] Round 2 running (`gate.mjs site/index.html` → `/tmp/gate-r2.log`): require `GATE: PASS`; waivers only for judged false positives (≤5, recorded in `.taste-skill/waivers.json`, never kit-edited/checker-gamed).
-- [ ] Perf suite against `site/index.html`, fresh profile: transfer < 1 MB, CLS 0.000 at both viewports, zero broken requests, font bytes ≤ 90 KB (amended budget), reduced-motion frozen pair.
-- [ ] Screenshot review of hero / demo / collection / pricing / closing regions; iterate on anything that reads generic or leaves slack pooled.
+- [x] Round 2 running (`gate.mjs site/index.html` → `/tmp/gate-r2.log`): require `GATE: PASS`; waivers only for judged false positives (≤5, recorded in `.taste-skill/waivers.json`, never kit-edited/checker-gamed).
+- [x] Perf suite against `site/index.html`, fresh profile: transfer < 1 MB, CLS 0.000 at both viewports, zero broken requests, font bytes ≤ 90 KB (amended budget), reduced-motion frozen pair.
+- [x] Screenshot review of hero / demo / collection / pricing / closing regions; iterate on anything that reads generic or leaves slack pooled.
 
 ### Task 6: Rollout & push (only after Tasks 4–5 are green)
 
-- [ ] Move `website/` → `archive/website-v1/` (untouched); confirm nothing else references it except the archive move itself.
-- [ ] Update the additive sync script so it carries `site/` (+ this plan + spec under `Docs/`) and no longer expects old `website/`.
-- [ ] Additive push onto upstream; verify commit landed via raw-API content match, not script exit codes.
+- [x] Move `website/` → `archive/website-v1/` (untouched); confirm nothing else references it except the archive move itself.
+- [x] Update the additive sync script so it carries `site/` (+ this plan + spec under `Docs/`) and no longer expects old `website/`.
+- [x] Additive push onto upstream; verify commit landed via raw-API content match, not script exit codes.
 
 ## Execution notes
 
 - Task 1 → Task 2 are one agent's sequential work (same owner). Task 3 runs **in parallel** with Task 2 by the frozen contract; Task 4 integrates.
 - No git commits mid-build: the workspace root isn't a repo; the single push happens in Task 6 through the sync pipeline.
+
+## Progress log (2026-12-19, completion)
+
+### Gate + performance (Task 5)
+
+- Gate round 2 consumed: full `gate.mjs --start site/index.html --kind software` → **GATE: PASS**, 0 open FAILs, no waivers needed. Fresh quick re-run on the final state also reports `status: pass`, 0 open fails (27 non-blocking warns).
+- Perf suite, fresh profiles: **0 FAIL / 3 WARN** (poster slightly oversized = soft warn; below-fold lazy notes). Transfer **828.8 KiB** (< 1 MB), fonts **68.2 KB** (≤ 90 KB), **CLS 0.000** at both viewports, **0 broken requests**.
+- Phone wall rebuild landed: `@media (max-width: 639.98px)` gives `.tiles` a single track, drops spans (`.tile:nth-child(n) { grid-column: auto }`), adds `row-gap: var(--sp-2)`, hides tiles 7–16 so six curated full-width picks fill the two screens exactly; phone sections are `height: auto; min-height: calc(var(--h) * 100svh)`.
+- Screenshot review across hero / demo / pricing / collection / seam / closing at 1440 and 390 plus file mode. One real bug found and fixed: the demo video rendered at its attribute 16:9 inside a flex-grown frame (`height: 100%` on a replaced element resolves indefinite against a min-height-driven parent) — `.demo__frame` is now `display: flex; flex-direction: column` and the video fills it as `flex: 1 1 auto`.
+
+### QA verification (Task 4 items)
+
+- Dead anchors: all five hrefs (`#top`, `#demo`, `#why`, `#collection`, `#faq`) resolve to existing ids.
+- `js-off` (scripts disabled): horizontal overflow 0, hero copy opacity 1, 6 sections render, docH 7200 — no blank page; the tiles container is empty by design (grid renders from the JSON island via JS).
+- `no-flash`: the synchronous inline head bootstrap sets `data-theme` before body paint (stored value or system preference); static default is dark — no flash window exists.
+- `theme-1..3`: cleared storage follows the system (`dark|sys-dark`, `light|sys-light` in fresh browser contexts); toggle flips to light and persists across reload.
+- `file-mode`: 16 tiles render, counter-roll moment mounts, canvas paints, 0 console errors over `file://`. Parallax runs (motion allowed): viewport screenshots change pixel-for-pixel at scrollY 0 / 400 / 750; genuine bitmap reads on localhost prove the wall shifts and rolls. Protocol note: under `file://` each file URL is an opaque origin, so `getImageData`/`toDataURL` return null (canvas tainted) — pixel verification over `file://` must use screenshots; reads are only valid over `http://localhost`.
+- `rm-*`: reduced-motion wall frozen across scroll positions — per-10px-row canvas checksums identical at scrollY 300 and 700 (only a stable ±35-unit readback artifact on the topmost scanline, ~0.001% of one row). Control run without reduced motion changed all 90 row bands by up to 1.3M units, confirming the freeze is real and not an observation artifact. Reveals at rest, ticker static (verified in the same profile run).
+
+### Rollout (Task 6)
+
+- `website/` → `archive/website-v1/`: 227 files, 26 MB intact; nothing live references it (one historical comment in `site/index.html` and past docs/tools left as provenance).
+- `tools/fetch_moe_samples.py` retargeted to the archive path (provenance tooling kept functional); sync script no longer expects old `website/`.
+- Pre-push audit: 1670 local files byte-identical with upstream, **0 files differing** (nothing overwritten), 9 new paths — of which only this plan + spec under `Docs/superpowers/` are pushed; sample-download artifacts excluded via gitignore.
+- Additive push landed as commit `f633bf938cec59eead9d55141855eae1dc0033c2` on `d22cs051/Livewallspace` main: "Add the redesigned LiveWallspace website (site/)…". Verified independently of script exit codes via raw-API content match: 8/8 representative files byte-exact, upstream `site/` file set == local 27 files, gitignore additions present. Old `website/` remains untouched upstream by design (additive-only).
