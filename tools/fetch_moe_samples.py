@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fetch 16 sample wallpapers from moewalls.com into website/assets/samples/.
+"""Fetch 16 sample wallpapers from moewalls.com into archive/website-v1/assets/samples/
+(the archived v1 site — retargeted after the move; kept for provenance and regeneration).
 
 Downloads the 728w listing thumbnail for 16 posts as 01.jpg..16.jpg and
 writes manifest.json:
@@ -26,7 +27,7 @@ import urllib.request
 COUNT = 16
 TIMEOUT = 30
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SAMPLES_DIR = os.path.join(ROOT, "website", "assets", "samples")
+SAMPLES_DIR = os.path.join(ROOT, "archive", "website-v1", "assets", "samples")
 MANIFEST = os.path.join(SAMPLES_DIR, "manifest.json")
 
 HEADERS = {

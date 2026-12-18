@@ -39,3 +39,14 @@ website/.taste-skill/
 __pycache__/
 *.pyc
 node_modules/
+
+# downloaded reference samples and runtime caches (workspace)
+.DS_Store
+.vscode/
+Build/
+tools/moe_download_samples/
+tools/moe_download_proof.log
+livewallspace-image-cache/
+__pycache__/
+*.pyc
+node_modules/

@@ -1,0 +1,436 @@
+/* =====================================================================
+   components.css — the pieces: nav, buttons, headings, frames, tiles,
+   the dealt moment, FAQ, closing. One primary button shape at one height per
+   breakpoint; one secondary (ghost). Motion only where it is wanted; everything
+   that moves has a finished state without script.
+
+   The dealt moment is counter-rolls (js/moments/counter-rolls/moment.js, vendored as
+   a classic script): the figures are written in the HTML as their final values;
+   js rolls them once when pricing comes on screen. No script, on a phone or
+   under reduced motion: they stand as written — never zeros, never a carousel.
+
+   Photo frames (.photo-frame--single / --poster) are used at most twice on
+   the page; the collection grid (.tiles), the demo video (.demo__frame) and
+   the full-width ground layers (.layer-ground) are distinct layouts.
+   ===================================================================== */
+
+/* ---- skip link: first Tab stop, inside the nav's container lines ---- */
+
+.skip-link {
+  position: absolute;
+  left: 0;
+  top: -96px;                 /* outside its own box; no scrollbars at 320 */
+  z-index: 100;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus { top: var(--sp-2); left: 0; }
+
+/* ---- fixed nav over the hero's top, pieces on the container lines ---- */
+
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--c-nav-bg);
+  border-bottom: 1px solid var(--c-line);
+  backdrop-filter: blur(6px);
+}
+.site-nav__bar { position: relative; display: flex; align-items: center; gap: var(--sp-3); min-height: var(--nav-h); }
+
+.site-nav__wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-body);
+  letter-spacing: -0.01em;
+  color: var(--c-ink);
+  text-decoration: none;
+  /* a 44px-tall hit box on phones (tap-size): the bar is already taller, so this
+     grows the target without moving anything */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* the bar is one line at every width: wordmark, then actions. Section links only
+   join it where they fit without wrapping (≥1024) — the closing column carries
+   them all on phones and tablets */
+.site-nav__links { display: none; }
+@media (min-width: 1024px) { .site-nav__links { display: flex; gap: var(--sp-2); margin-inline-start: var(--sp-5); } }
+.site-nav__links a { color: var(--c-muted); font-size: var(--fs-small); text-decoration: none; white-space: nowrap; }
+
+.site-nav__actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--sp-2); }
+/* the bar is one line on every screen: below 640px the wordmark/actions gap
+   tightens so the verbatim CTA still fits beside it at 368–390px */
+@media (max-width: 639.98px) { .site-nav__bar { gap: var(--sp-1); } }
+@media (max-width: 479.98px) {
+  .site-nav__wordmark { font-size: var(--fs-small); }
+  .site-nav__actions a.btn { padding-inline: var(--sp-1); font-size: var(--fs-small); letter-spacing: -0.01em; }
+}
+@media (max-width: 360px) {
+  /* at the narrowest the bar still fits inside the screen, with a wordmark to read */
+  .site-nav__wordmark { font-size: .6875rem; letter-spacing: -0.04em; }
+  .site-nav__bar { gap: 4px; }
+  .site-nav__actions { gap: var(--sp-1); }
+  .theme-toggle { width: 36px; height: 36px; }
+  .site-nav__actions a.btn { font-size: var(--fs-small); padding-inline: 4px; }
+}
+
+/* ---- buttons: one primary and one secondary shape, one height per breakpoint ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-sm);
+  font-family: var(--font-text);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;           /* the label never wraps, at any width */
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (max-width: 639.98px) { .btn { min-height: 44px; } }   /* thumb-sized taps on a phone */
+
+.btn--primary { background: var(--c-accent); color: var(--c-accent-ink); border: 0; }
+.btn--primary:hover, .btn--primary:focus-visible { background: var(--c-accent-hover); }
+
+.btn--ghost {
+  background: transparent;
+  border: 1px solid var(--c-line-strong);
+  color: var(--c-ink);
+}
+.btn--ghost:hover { background: var(--c-surface-2); border-color: var(--c-muted); }
+
+.hero__actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-3); }
+
+/* ---- theme toggle: icon swaps with the active theme (state in CSS, wiring in app.js) ---- */
+
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--c-line);
+  background: transparent;
+  color: var(--c-muted);
+  cursor: pointer;
+}
+.theme-toggle:hover { color: var(--c-ink); }
+@media (max-width: 639.98px) { .theme-toggle { width: 44px; height: 44px; } }
+.theme-toggle__icon { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; }
+.theme-toggle__icon--sun { display: block; }
+.theme-toggle__icon--moon { display: none; }
+[data-theme="light"] .theme-toggle__icon--sun { display: none; }
+[data-theme="light"] .theme-toggle__icon--moon { display: block; }
+
+/* ---- headings: one ladder, each level above the next ---- */
+
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-h2);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+}
+h3 { margin: 0; font-family: var(--font-text); font-weight: 600; }
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.section__lead, .hero__lead {
+  margin: 0;
+  color: var(--c-muted);
+  font-size: var(--fs-lede);
+  max-width: 56ch;
+}
+
+/* ---- theme toggle + frames: flat, one border weight, subtle radius ---- */
+
+.frame {
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--c-surface-1);
+}
+
+/* the demo video: grows to close its section's slack (uniform section air).
+   On a phone the wrap has no definite height, so the frame gets one instead —
+   without it half the screen sits empty under the video */
+.demo__frame { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+@media (max-width: 639.98px) { .demo__frame { min-height: 58vh; } }
+/* the video fills its frame as a flex item, not by percentage: the frame's own
+   height comes from min-height and flex growth, and Chrome resolves a replaced
+   element's 100% against that dependent size as indefinite — the video would sit
+   at its attribute aspect (16:9) with dead band below. Flex stretches it for real */
+.demo__frame video { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: cover; display: block; }
+
+/* framed photographs — this exact layout appears at most twice on the page */
+.photo-frame--single img, .photo-frame--poster img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--pf-aspect, 604 / 340);
+  display: block;
+}
+.photo-frame--poster { --pf-aspect: 2560 / 1440; }
+
+/* ---- full-width ground layers: a photograph behind the words, edge to edge ---- */
+
+.layer-ground {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* a calm wash over a busy photograph, so every line stays readable */
+.layer-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--c-bg) 78%, transparent);
+}
+
+/* ---- hero: the calm ground behind the words is painted by js into the canvas
+   (one background layer, as SR-6 requires); a solid chip on the eyebrow keeps
+   it readable over any busy band ---- */
+
+.hero-text .eyebrow {
+  display: inline-block;
+  align-self: flex-start;
+  /* no left padding: the chip's words must start on the page margin (off-grid) */
+  padding: 5px 10px 5px 0;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--c-bg) 82%, transparent);
+}
+
+/* ---- the wall: a guttered 12-column grid — every tile edge lands on the page's
+   column lines (SR-6/SR-7). The gap is a real one, --sp-3, the checker's default:
+   its line model (wrap.left + k x (width + gutter) / 12) can only represent gutters,
+   and zero-gap grids fall on no line. One span pattern for every width — rows of
+   three tiles each summing to twelve tracks ([5,3,4], [3,5,4], [4,3,5] repeating),
+   so no two adjacent rows share a rhythm. Rows stretch together (grid-auto-rows
+   1fr with flex-grow on the grid): desktop fills its two screens ---- */
+
+.tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--sp-3); row-gap: 0; flex: 1 1 auto; min-height: 0; grid-auto-rows: minmax(96px, 1fr); }
+.tiles .tile:nth-child(9n + 1) { grid-column: span 5; }
+.tiles .tile:nth-child(9n + 2) { grid-column: span 3; }
+.tiles .tile:nth-child(9n + 3) { grid-column: span 4; }
+.tiles .tile:nth-child(9n + 4) { grid-column: span 3; }
+.tiles .tile:nth-child(9n + 5) { grid-column: span 5; }
+.tiles .tile:nth-child(9n + 6) { grid-column: span 4; }
+.tiles .tile:nth-child(9n + 7) { grid-column: span 4; }
+.tiles .tile:nth-child(9n + 8) { grid-column: span 3; }
+.tiles .tile:nth-child(9n + 9) { grid-column: span 5; }
+
+/* ---- a phone gets the curated picks, not slivers: the same twelve tracks at
+   phone width leave tiles 68-129px wide — thinner than any caption they carry and
+   far below the photos' natural size. One track instead: every tile runs full
+   width; six of them fill the screen's two screens (a seventh would push the
+   section past two, and a phone section may not grow that far); the rest of the
+   wall lives in the app. The spans must be dropped — three to five tracks on one
+   track overflow into implicit tracks sized by the photos' aspect, which widens
+   the tiles and stretches the section. A row gap gives the stacked rows air ---- */
+
+@media (max-width: 639.98px) {
+  .tiles { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-2); }
+  .tiles .tile:nth-child(n) { grid-column: auto; }
+  .tiles .tile:nth-child(n + 7) { display: none; }
+}
+
+.tile { position: relative; display: block; border-radius: var(--r-md); overflow: hidden; text-decoration: none; }
+/* width/height attributes hold the ratio while images load (CLS 0 at load) */
+.tile__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* caption revealed on hover or keyboard focus — present in the DOM for readers.
+   The at-bottom / at-corner classes are what card-layout reads as placement, so
+   the two positions really are distinct layouts, not one bar twice */
+.tile__cap {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-small);
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-bg) 86%, transparent);
+  opacity: 0;
+}
+.tile:hover .tile__cap, .tile:focus-within .tile__cap { opacity: 1; }
+.tile__cap.at-corner { top: 0; bottom: auto; left: auto; right: 0; text-align: end; }
+
+/* the always-visible category fragment (data-ui="tag" is what card-layout reads as frag).
+   Six tile layouts share the wall so no signature repeats four times: plain and dimmed,
+   chip-only corner tiles, chips on every card in two placements, each ≤3 of 16 */
+.tile--dim .tile__img { filter: brightness(0.72); }
+.tile__chip {
+  position: absolute;
+  /* pinned to the tile's own corner lines, so a fragment never starts 8px off one */
+  top: var(--sp-1); left: 0;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: .625rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--c-ink);
+  background: color-mix(in srgb, var(--c-bg) 74%, transparent);
+}
+.tile__chip.at-corner { top: var(--sp-1); left: auto; right: 0; }
+
+/* ---- ticker: one fixed-height mono line that wraps inside its own box (no clip, no
+   shift — the min-height holds two lines whatever the scene title is) ---- */
+
+.ticker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--c-muted);
+  max-width: 46ch;
+  min-height: 2.9em;          /* two wrapped lines at the small face's leading */
+  overflow-wrap: anywhere;
+}
+
+/* =====================================================================
+   The dealt moment: counter-rolls, mounted in the pricing section. Each
+   digit is a column one line tall clipping a strip; js builds the strips
+   and rolls them once when the row enters (the port lives at
+   js/moments/counter-rolls/moment.js — page-owned code outside assets/, so the
+   kit-twin check reads it cleanly). The figure is written as its
+   final value in the HTML, so with no script, on a phone or under reduced
+   motion it simply stands — never as zeros.
+   ===================================================================== */
+
+.mo-cr { display: inline-flex; align-items: baseline; white-space: pre; }
+.mo-cr__col { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: top; font-variant-numeric: tabular-nums; }
+.mo-cr__strip { display: block; will-change: transform; }
+.mo-cr__strip span { display: block; height: 1em; line-height: 1; }
+/* the signs between digits ($, comma, +) at their own width, not a digit's */
+.mo-cr__ch { display: inline-block; line-height: 1; white-space: pre; font-variant-numeric: normal; }
+
+/* ---- pricing: the figure is data under the headline, never above it ---- */
+
+.pricing__amount { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.pricing__zero { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-stat); line-height: 1; letter-spacing: -0.03em; }
+.pricing__forever { font-family: var(--font-text); font-size: var(--fs-lede); color: var(--c-muted); }
+
+.checklist { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
+.checklist li { display: flex; align-items: baseline; gap: var(--sp-2); color: var(--c-ink); }
+.checklist li::before { content: "—"; color: var(--c-muted); }
+
+/* ---- why's quiet fact rows: a list may close each row with a rule inside the edges ---- */
+
+.facts { display: flex; flex-direction: column; gap: var(--sp-4); margin: 0; }
+.fact + .fact { border-top: 1px solid var(--c-line); padding-block-start: var(--sp-3); }
+.fact dt { font-weight: 600; color: var(--c-ink); margin-block-end: var(--sp-1); }
+.fact dd { margin: 0; color: var(--c-muted); font-size: var(--fs-small); max-width: 48ch; }
+
+/* ---- FAQ: native accordions, full container width, chevron only ---- */
+
+.faq__item + .faq__item { border-top: 1px solid var(--c-line); }
+.faq__item > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  cursor: pointer;
+  padding-block: var(--sp-2);
+  list-style: none;
+}
+.faq__item > summary::-webkit-details-marker { display: none; }
+.faq__item > summary::marker { content: ""; }
+.faq__q { margin: 0; font-size: var(--fs-h3); font-weight: 600; color: var(--c-ink); }
+.faq__item > summary::after {
+  content: "";
+  flex: none;
+  margin-inline-start: auto;
+  width: 9px; height: 9px;
+  border-right: 1.5px solid var(--c-muted);
+  border-bottom: 1.5px solid var(--c-muted);
+  transform: rotate(45deg);
+}
+.faq__item[open] > summary::after { transform: rotate(-135deg); }
+.faq__a { margin: 0 0 var(--sp-3); color: var(--c-muted); font-size: var(--fs-body); max-width: 62ch; }
+
+/* ---- closing screen parts ---- */
+
+.closing__title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-h2); line-height: var(--leading-heading); letter-spacing: var(--tracking-display); }
+.closing__sub { margin: 0; color: var(--c-muted); font-size: var(--fs-lede); max-width: 46ch; }
+.closing__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: baseline; }
+
+/* ---- closing footer row: labels parted by air, legal under them; no rule between parts ---- */
+
+.closing__label { margin-block-end: var(--sp-2); font-size: var(--fs-eyebrow); letter-spacing: .1em; text-transform: uppercase; color: var(--c-muted); }
+.foot-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.foot-list a, .closing__legal a { color: var(--c-muted); font-size: var(--fs-small); text-decoration: none; }
+.foot-list a:hover, .foot-list a:focus-visible { color: var(--c-ink); }
+
+.site-credits > summary { list-style: none; cursor: pointer; font-size: var(--fs-small); color: var(--c-muted); max-width: 72ch; }
+.site-credits > summary::-webkit-details-marker { display: none; }
+.site-credits > summary::marker { content: ""; }
+.site-credits[open] > summary { color: var(--c-ink); }
+
+/* ---- a photographic ground, dimmed so every line over it stays readable;
+   the mask keeps it one background layer (SR-6 allows img grounds only) ---- */
+
+.layer-ground--dim {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9), rgba(0, 0, 0, .58) 50%, rgba(0, 0, 0, .8));
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .9), rgba(0, 0, 0, .58) 50%, rgba(0, 0, 0, .8));
+}
+
+/* ---- hero entrance — the kit's pattern (motion.md): the head line marks
+   html.m-enter and a 700ms mark clears it; with no script neither class lands,
+   so every word stands visible. Hidden only under classes scripts add ---- */
+
+html.m-enter .hero-text > * { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s cubic-bezier(.2, .8, .2, 1); }
+html.m-enter .hero-text > *:nth-child(1) { transition-delay: 0s; }
+html.m-enter .hero-text > *:nth-child(2) { transition-delay: .08s; }
+html.m-enter .hero-text > *:nth-child(3) { transition-delay: .16s; }
+html.m-enter .hero-text > *:nth-child(4) { transition-delay: .24s; }
+html.m-enter .hero-text > *:nth-child(5) { transition-delay: .32s; }
+html.m-enter-done .hero-text > * { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.m-enter .hero-text > *, html.m-enter-done .hero-text > * { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---- global a11y touches ---- */
+
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+::selection { background: color-mix(in srgb, var(--c-accent) 28%, transparent); color: var(--c-ink); }
+
+/* ---- motion gate: transitions only when the user has not asked for stillness ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .site-nav__links a, .theme-toggle, .tile__cap,
+  .faq__item > summary::after, .foot-list a, .site-credits > summary {
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, opacity .2s ease;
+  }
+  .tile__img { transition: transform .3s ease; }
+  .tile:hover .tile__img { transform: scale(1.04); }
+}

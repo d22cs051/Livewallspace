@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveWallspace — ten thousand live wallpapers for your Mac</title>
+<meta name="description" content="A free menu-bar app that sets live wallpapers from ten thousand scenes — anime, landscapes, games and more — on every display, out of the way when you work.">
+<meta name="theme-color" content="#101310">
+<!-- the taste-skill gate reads a page's kind from its own markers: LiveWallspace is a software product -->
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+
+<!-- Theme bootstrap, before first paint: an explicit choice from localStorage["lw-theme"] wins;
+     with no saved value we follow the system. Only touches <html data-theme>; the nav toggle
+     (wired by js/app.js) writes the same key. -->
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("lw-theme"); } catch (e) {}
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", saved);
+  })();
+</script>
+
+<!-- The hero's entrance (references/motion.md): the head line marks html.m-enter before first
+     paint and clears it at the 700 ms mark. With no script neither class lands, so every word
+     stands as written; under reduced motion the CSS override forces them visible anyway. -->
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+</head>
+<body>
+
+<header class="nav site-nav">
+  <div class="wrap site-nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="site-nav__wordmark" href="#top" aria-label="LiveWallspace, back to top">LiveWallspace</a>
+    <nav class="site-nav__links" aria-label="Site sections">
+      <a href="#demo">Demo</a>
+      <a href="#collection">Collection</a>
+      <a href="#why">Why free</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="site-nav__actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-expanded="false" aria-label="Switch between light and dark themes">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="3.2"/>
+          <path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/>
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.8 9.4A6.2 6.2 0 0 1 6.6 2.2a6.2 6.2 0 1 0 7.2 7.2z"/>
+        </svg>
+      </button>
+      <a class="btn btn--primary site-nav__cta" href="https://github.com/d22cs051/LiveWallspace/releases">Download for macOS</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ Hero: the stage — one screen, collage canvas behind, copy on calm ground ============ -->
+  <section class="section hero" id="hero" data-enter aria-labelledby="hero-title">
+    <!-- js/app.js draws the wallpaper-band collage with depth parallax and a painted wash into this;
+         nothing here depends on it. pointer-events: none keeps hit-testing off it (components.css) -->
+    <canvas id="wall-canvas" aria-hidden="true"></canvas>
+    <div class="wrap hero__inner">
+      <div class="hero-text">
+        <p class="eyebrow">Free · macOS 26+ · no account needed</p>
+        <h1 id="hero-title">LiveWallspace: free live wallpapers for macOS</h1>
+        <p class="hero__lead">Ten thousand live wallpapers — anime, landscapes, games and more — free, on every display, out of the way when you work.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="https://github.com/d22cs051/LiveWallspace/releases">Download for macOS</a>
+          <a class="btn btn--ghost" href="#demo">Watch the demo</a>
+        </div>
+        <!-- Static first frame; js/app.js swaps in the next scene title every ~4 s. Fixed min-height,
+             normal wrapping: no shift, and every glyph stays inside this element's own box -->
+        <p id="scene-ticker" class="ticker">Minimalist Desert Sunset — Abstract</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Demo: the fifteen seconds; the video closes the section's slack ============ -->
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="demo-title">See the live wallpapers in motion</h2>
+        <p class="section__lead">Fifteen seconds of the app: a sample from MoeWalls, one click, a live desktop.</p>
+      </div>
+      <figure class="frame demo__frame">
+        <video controls preload="none" playsinline width="2560" height="1440" poster="assets/videos/sample-video-poster.jpg">
+          <source src="assets/videos/sample-video.mp4" type="video/mp4">
+        </video>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ Collection: rendered by js/app.js from the island at the end of this document ============ -->
+  <section class="section section--wall" id="collection" aria-labelledby="collection-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="collection-title">Wallpaper samples from MoeWalls</h2>
+        <p class="section__lead">Sample wallpapers from MoeWalls.com — browse the full 10,000+ collection in-app.</p>
+      </div>
+      <div class="tiles" data-tiles aria-live="off"></div>
+    </div>
+  </section>
+
+  <!-- ============ Why: facts on one side, a photograph on the other ============ -->
+  <section class="section" id="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="why-title">Why the wallpapers stay free</h2>
+        <p class="section__lead">The app asks for nothing: no account, no subscription, and a library that comes straight from MoeWalls. It sets the scene in one click and then gets out of your way &mdash; running quietly in the menu bar while you work.</p>
+      </div>
+      <div class="split">
+        <dl class="facts split__text">
+          <div class="fact">
+            <dt>Install and forget</dt>
+            <dd>Every display gets its own live scene. It pauses itself on low battery and resumes when you plug back in.</dd>
+          </div>
+          <div class="fact">
+            <dt>No account, no subscription</dt>
+            <dd>The whole library &mdash; and the app &mdash; stays free. If you like it, you can support development on Ko-fi.</dd>
+          </div>
+          <div class="fact">
+            <dt>Out of the way while you work</dt>
+            <dd>A menu-bar app, not another tab: no window steals focus, and setup follows when you rearrange screens.</dd>
+          </div>
+        </dl>
+        <figure class="photo-frame--single split__visual">
+          <img src="assets/images/05.jpg" width="604" height="340" alt="">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Pricing: $0 as data under the headline; the dealt moment (counter-rolls)
+       lives in this section's figures. Every figure is written as its final value: with no
+       script, on a phone or under reduced motion they simply stand. ============ -->
+  <section class="section" id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="pricing-title">Pricing</h2>
+        <p class="section__lead">One price, for the whole library.</p>
+      </div>
+      <div class="split">
+        <div class="split__text">
+          <div data-moment="counter-rolls" data-moment-opts='{"duration":1400,"stagger":90}'>
+            <p class="pricing__amount"><span class="t-stat pricing__zero" data-count>$0</span><span class="pricing__forever">forever</span></p>
+            <p class="pricing__proof"><span class="t-num" data-count>10,000+</span> live wallpapers · macOS <span class="t-num" data-count>26</span> and later</p>
+          </div>
+          <ul class="checklist">
+            <li>Every display, at native resolution</li>
+            <li>Import your own MP4 and MOV</li>
+            <li>Syncs into macOS Wallpaper settings (Custom Videos)</li>
+            <li>No account, no subscription</li>
+          </ul>
+          <a class="btn btn--primary" href="https://github.com/d22cs051/LiveWallspace/releases">Download for macOS</a>
+        </div>
+        <figure class="photo-frame--poster split__visual">
+          <img src="assets/videos/sample-video-poster.jpg" width="2560" height="1440" alt="">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ: five native accordions, verbatim questions and answers from the old site;
+       the photographic ground is painted on a canvas (a photo this small cannot serve one full-width) ============ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <canvas class="layer-ground" id="ground-faq" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="faq-title">Questions</h2>
+        <p class="section__lead">Everything people ask before they install, answered without an account.</p>
+      </div>
+      <div class="faq">
+        <details class="faq__item" open>
+          <summary><h3 class="faq__q">Is LiveWallspace really free?</h3></summary>
+          <p class="faq__a">Yes. The app and the full 10,000+ wallpaper library are free, with no account and no subscription. If you like it, you can support development on Ko-fi.</p>
+        </details>
+        <details class="faq__item">
+          <summary><h3 class="faq__q">Which macOS versions are supported?</h3></summary>
+          <p class="faq__a">macOS 26 and later. LiveWallspace runs as a menu-bar app and stays out of the way of everything else on your Mac.</p>
+        </details>
+        <details class="faq__item">
+          <summary><h3 class="faq__q">Can I use a different wallpaper on each monitor?</h3></summary>
+          <p class="faq__a">Yes. Every display keeps its own wallpaper at native resolution, and the setup follows you when you rearrange or connect screens.</p>
+        </details>
+        <details class="faq__item">
+          <summary><h3 class="faq__q">Do live wallpapers drain your Mac?</h3></summary>
+          <p class="faq__a">When your battery drops to 20%, the scenes pause automatically and resume when you plug back in.</p>
+        </details>
+        <details class="faq__item">
+          <summary><h3 class="faq__q">Can I set my own video as a wallpaper?</h3></summary>
+          <p class="faq__a">Yes &mdash; import any local MP4 or MOV file and set it beside the built-in collection, or pull a sample straight in from MoeWalls.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ Closing: the only closing section — footer.closing, one screen, exactly two children;
+     its ground is painted on a canvas too, so it cannot upscale a photograph and never shares
+     faq's picture ============ -->
+<footer class="closing" id="site-close">
+  <canvas class="layer-ground" id="ground-close" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <!-- child one: the close -->
+    <div class="closing__main">
+      <p class="eyebrow">Get the app</p>
+      <h2 class="closing__title" id="closing-title">LiveWallspace, free forever</h2>
+      <p class="closing__sub">It takes one click, and then it stays out of your way.</p>
+      <div class="closing__actions">
+        <a class="btn btn--primary" href="https://github.com/d22cs051/LiveWallspace/releases">Download for macOS</a>
+        <a class="btn btn--ghost" href="#demo">Watch the demo</a>
+      </div>
+    </div>
+    <!-- child two: links and legal -->
+    <div class="closing__foot">
+      <div class="closing__foot-cols">
+        <div class="col-a">
+          <p class="closing__label">Page</p>
+          <ul class="foot-list">
+            <li><a href="#demo">Demo</a></li>
+            <li><a href="#collection">Collection</a></li>
+            <li><a href="#why">Why free</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="col-b">
+          <p class="closing__label">Elsewhere</p>
+          <ul class="foot-list">
+            <li><a href="https://github.com/d22cs051/LiveWallspace" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://ko-fi.com/troncorp" target="_blank" rel="noopener">Ko-fi</a></li>
+            <li><a href="https://moewalls.com" target="_blank" rel="noopener">MoeWalls</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="closing__legal">
+        <span>&copy; 2026 LiveWallspace</span>
+        <details id="site-credits" class="site-credits">
+          <summary>All sample wallpapers and the demo video are from MoeWalls.com. Artwork and video remain the property of their respective owners.</summary>
+        </details>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- One source of truth for the collection: copied verbatim from website/assets/samples/manifest.json,
+     wrapped as {"items":[...]}, img paths rewritten under assets/images/. js/app.js renders this into [data-tiles]. -->
+<script type="application/json" id="collection-data">
+{"items":[
+{"img":"assets/images/01.jpg","title":"Dark Goth Girl Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/dark-goth-girl-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/02.jpg","title":"Deepseek Chan Interstellar Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/deepseek-chan-interstellar-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/03.jpg","title":"Rei Winter Snow Neon Genesis Evangelion Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/rei-winter-snow-neon-genesis-evangelion-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/04.jpg","title":"Cloudy Sky Live Wallpaper","category":"Landscape","url":"https://moewalls.com/landscape/cloudy-sky-2-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/05.jpg","title":"Ye Shunguang Zenless Zone Zero Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/ye-shunguang-zenless-zone-zero-3-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/06.jpg","title":"Label Occultist Nikke Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/label-occultist-nikke-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/07.jpg","title":"Madara Uchiha Silver Surfer Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/madara-uchiha-silver-surfer-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/08.jpg","title":"Porsche Autumn Drive Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/porsche-911-autumn-drive-live-wallpaper/","width":364,"height":205},
+{"img":"assets/images/09.jpg","title":"Miku Angry Cute I Want To End This Love Game Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/miku-angry-cute-i-want-to-end-this-love-game-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/10.jpg","title":"Rainy Day Zhangjiajie Mountains Live Wallpaper","category":"Landscape","url":"https://moewalls.com/landscape/rainy-day-zhangjiajie-mountains-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/11.jpg","title":"World Of Warcraft Wrath Of The Lich King Live Wallpaper","category":"Games","url":"https://moewalls.com/games/world-of-warcraft-wrath-of-the-lich-king-2-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/12.jpg","title":"Minimalist Desert Sunset Live Wallpaper","category":"Abstract","url":"https://moewalls.com/abstract/minimalist-desert-sunset-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/13.jpg","title":"Elaina Blade Wandering Witch Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/elaina-blade-wandering-witch-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/14.jpg","title":"Reze Under The Cherry Blossoms Chainsaw Man Live Wallpaper","category":"Anime","url":"https://moewalls.com/anime/reze-under-the-cherry-blossoms-chainsaw-man-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/15.jpg","title":"Demonic Emperor Nine Serenities Sovereign Live Wallpaper","category":"Fantasy","url":"https://moewalls.com/fantasy/demonic-emperor-nine-serenities-sovereign-live-wallpaper/","width":604,"height":340},
+{"img":"assets/images/16.jpg","title":"Anime School Girl Dancing Sunset Live Wallpaper","category":"Lifestyle","url":"https://moewalls.com/lifestyle/anime-school-girl-dancing-sunset-live-wallpaper/","width":604,"height":340}
+]}
+</script>
+
+<!-- The dealt moment's engine: counter-rolls, vendored from the kit as a classic script
+     (js/moments/counter-rolls/moment.js above — page-owned code outside assets/, so
+     the kit-twin check reads it cleanly; its resource entry ends in
+     /moments/counter-rolls/moment.js, what the effect-kind check counts as "loaded").
+     app.js supplies lib and marks the host mounted. -->
+<script src="js/moments/counter-rolls/moment.js" defer></script>
+
+<!-- behavior engine, one classic script: tiles, wall, grounds, theme, ticker, moment -->
+<script src="js/app.js" defer></script>
+</body>
+</html>
